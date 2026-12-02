@@ -7,7 +7,7 @@
 
 :root {
   /* Colours */
-  --bg:         #17181D;  /* page background */
+  --bg:         #1C1C1D;  /* page background */
   --surface:    #2a2a2a;  /* cards, popup bars */
   --surface-2:  #313131;  /* card on hover */
   --line:       #2e2e2e;  /* 4px dividers on foldable sections */
