@@ -48,6 +48,10 @@ img { max-width: 100%; display: block; }
 .sidebar nav { display: flex; flex-direction: column; gap: 10px; }
 .sidebar nav a { color: var(--nav); font-size: 17px; }
 .sidebar nav a:hover, .sidebar nav a.active { color: var(--heading); text-decoration: none; }
+/* Practice links under "Work" (js/main.js renderWorkLinks) */
+.nav-sub { display: flex; flex-direction: column; gap: 6px; padding-left: 14px; margin-bottom: 4px; }
+.nav-sub:empty { display: none; }
+.sidebar nav .nav-sub a { font-size: 15px; }
 .sidebar-foot { margin-top: auto; font-size: 13px; line-height: 1.7; color: var(--text-dim); }
 
 /* Menu button: only on phones (see the 860px block below) */
@@ -127,6 +131,8 @@ body:not([data-layout="d"]) .only-d { display: none; }
 
 /* ---------------------------------------------------------- sections */
 .section { padding: 64px 0; }
+/* Menu jumps stop with the heading level with "Filip Hauer" (practice sections: layouts.css) */
+.section:not(.contact) { scroll-margin-top: -40px; }
 .section-title {
   font-size: 13px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
   color: var(--green); margin-bottom: 24px;
@@ -188,6 +194,14 @@ body:not([data-layout="d"]) .only-d { display: none; }
 .tag-button[aria-current="true"] span { color: #555; }
 
 /* ---------------------------------------------------------- archive */
+/* Archive folds: the heading is the button */
+.archive-fold > summary { display: flex; align-items: baseline; gap: 10px; cursor: pointer; list-style: none; }
+.archive-fold > summary::-webkit-details-marker { display: none; }
+.archive-fold > summary::after { content: "+"; color: var(--green); font-size: 18px; line-height: 1; }
+.archive-fold[open] > summary::after { content: "–"; }
+.archive-fold:not([open]) .section-title { margin-bottom: 0; }
+#archive { scroll-margin-top: -43px; }   /* 3px more than other sections: the + / – shifts the heading */
+.archive-fold > summary:hover .section-title { color: var(--heading); }
 .archive-item { border-bottom: 4px solid var(--line); }
 .archive-item summary {
   display: grid; grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1fr); gap: 16px;
@@ -217,9 +231,18 @@ body:not([data-layout="d"]) .only-d { display: none; }
 /* ---------------------------------------------------------- about & CV */
 .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px; align-items: start; }
 .bio { display: grid; gap: 14px; }
-/* Portrait: 16:10 (1920 × 1200), exactly as wide as the bio text below it.
-   The head is in the centre, so cropping keeps it in view. */
-.portrait { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: center; }
+/* Wide screens: the heading sits above the bio only; the CV starts on the heading's line */
+@media (min-width: 1001px) {
+  #about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto 1fr; column-gap: 40px; align-items: start; }
+  #about .about { display: contents; }
+  #about .bio { grid-column: 1; margin-top: 6px; }   /* portrait top = top of "2020–25 PhD …" */
+  #about .cv { grid-column: 2; grid-row: 1 / span 2; margin-top: -21px; }   /* "Education …" on the heading's line */
+}
+/* Portrait in a circle (click opens the whole photo). 240px = circle size;
+   46% = sideways position of the photo in the circle (50% = middle; 46% centres the face). */
+#portrait-zoom { width: min(240px, 100%); aspect-ratio: 1; border-radius: 50%; overflow: hidden; margin-bottom: 18px; }   /* 18px + the 14px gap = 32px above the bio text */
+#portrait-zoom::after { inset: 0; margin: auto; }   /* magnifier in the middle of the circle */
+.portrait { width: 100%; height: 100%; object-fit: cover; object-position: 46% center; }
 .cv details, .foldout { border-bottom: 4px solid var(--line); }   /* foldable sections: one divider, below */
 .cv summary, .foldout summary { padding: 14px 0; color: var(--heading); display: flex; justify-content: space-between; cursor: pointer; list-style: none; }
 .cv summary::-webkit-details-marker, .foldout summary::-webkit-details-marker { display: none; }
@@ -290,6 +313,8 @@ body:has(.layout-switcher:not([hidden])) .sidebar { top: 92px; }
     padding: 6px 16px 14px; background: rgba(34, 34, 34, .98);
   }
   .sidebar.menu-open nav a { font-size: 18px; padding: 10px 0; }   /* big enough to tap */
+  .sidebar.menu-open .nav-sub { gap: 0; margin: 0; }
+  .sidebar.menu-open nav .nav-sub a { font-size: 16px; padding: 8px 0; }
   .sidebar-foot { display: none; }
   main { margin-left: 0; padding: 0 16px; }
   html { scroll-padding-top: 64px; }

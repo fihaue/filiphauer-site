@@ -68,10 +68,10 @@
        ?v=… is a version number: browsers keep old copies of these files for a while,
        so after changing a .css or .js file, change the date here (and on the scripts
        at the bottom) to make every visitor load the new files together. -->
-  <link rel="stylesheet" href="css/tokens.css?v=2026-11-11d">
-  <link rel="stylesheet" href="css/base.css?v=2026-11-11d">
-  <link rel="stylesheet" href="css/layouts.css?v=2026-11-11d">
-  <link rel="stylesheet" href="css/popup.css?v=2026-11-11d">
+  <link rel="stylesheet" href="css/tokens.css?v=2026-12-04h">
+  <link rel="stylesheet" href="css/base.css?v=2026-12-04h">
+  <link rel="stylesheet" href="css/layouts.css?v=2026-12-04h">
+  <link rel="stylesheet" href="css/popup.css?v=2026-12-04h">
 </head>
 <body>
 
@@ -99,6 +99,8 @@
   </button>
   <nav aria-label="Sections" id="site-nav">
     <a href="#work"          class="hide-in-d"                     data-text="sidebar.work"></a>
+    <!-- Links to the sections inside Work (Critical games, Art …), filled in by js/main.js -->
+    <div class="nav-sub" id="nav-work"></div>
     <a href="#research"      class="hide-in-e hide-in-f hide-in-d" data-text="sidebar.research"></a>
     <a href="#studio"        class="only-d"                        data-text="sidebar.studio"></a>
     <a href="#games"         class="only-d"                        data-text="sidebar.games"></a>
@@ -156,8 +158,11 @@
   <!-- ===================== ARCHIVE ===================== -->
   <!-- Hidden in layout D (/design), the portfolio for studios -->
   <section class="section hide-in-d" id="archive" aria-labelledby="archive-title">
-    <h2 class="section-title" id="archive-title" data-text="sections.archive"></h2>
-    <div class="archive" id="archive-list"></div>
+    <!-- Click the heading to fold. Remove  open  to start it closed. -->
+    <details class="archive-fold" id="archive-fold" open>
+      <summary><h2 class="section-title" id="archive-title" data-text="sections.archive"></h2></summary>
+      <div class="archive" id="archive-list"></div>
+    </details>
   </section>
 
   <!-- ===================== ABOUT & CV ===================== -->
@@ -228,12 +233,12 @@
 </script>
 
 <!-- Scripts, in this order: settings → ALL TEXTS → helpers → layouts → popup → start -->
-<script src="js/config.js?v=2026-11-11d"></script>
-<script src="content.js?v=2026-11-11d"></script>
-<script src="js/helpers.js?v=2026-11-11d"></script>
-<script src="js/layouts.js?v=2026-11-11d"></script>
-<script src="js/popup.js?v=2026-11-11d"></script>
-<script src="js/lightbox.js?v=2026-11-11d"></script>
-<script src="js/main.js?v=2026-11-11d"></script>
+<script src="js/config.js?v=2026-12-04h"></script>
+<script src="content.js?v=2026-12-04h"></script>
+<script src="js/helpers.js?v=2026-12-04h"></script>
+<script src="js/layouts.js?v=2026-12-04h"></script>
+<script src="js/popup.js?v=2026-12-04h"></script>
+<script src="js/lightbox.js?v=2026-12-04h"></script>
+<script src="js/main.js?v=2026-12-04h"></script>
 </body>
 </html>

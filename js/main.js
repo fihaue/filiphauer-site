@@ -98,6 +98,18 @@ window.Site = window.Site || {};
     h.$("#research-view").innerHTML = Site.layouts.researchSection();
 
     renderSwitcher();
+    renderWorkLinks();
+    watchSections();
+  }
+
+  /* Menu links under "Work" to its practice sections; names from Site.practices in content.js.
+     Layout D has its own links in index.html. */
+  function renderWorkLinks() {
+    const sections = state.layout === "d" ? [] : [...document.querySelectorAll("#work-view section.practice")];
+    h.$("#nav-work").innerHTML = sections.map(s => {
+      const practice = Site.practices.find(x => x.id === s.id);
+      return practice ? `<a href="#${s.id}">${h.escape(practice.label)}</a>` : "";
+    }).join("");
   }
 
   /* Layout D (design): the entry cards under the intro (Site.pathways in content.js). */
@@ -153,6 +165,13 @@ window.Site = window.Site || {};
   }
 
   /* Layout switcher bar (only while testing — see config.js). */
+  /* On filiphauer.com only the layouts in Site.config.publicLayouts open;
+     on your computer (file or localhost) all of them do, for testing. */
+  function layoutAllowed(key) {
+    const onMyComputer = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+    return onMyComputer || (Site.config.publicLayouts || []).includes(key);
+  }
+
   function renderSwitcher() {
     const bar = h.$("#layout-switcher");
     bar.hidden = !Site.config.showLayoutSwitcher;
@@ -161,7 +180,7 @@ window.Site = window.Site || {};
     bar.innerHTML = `
       <div class="switcher-inner">
         <span class="switcher-label">Layout</span>
-        ${Object.keys(L).map(k => `
+        ${Object.keys(L).filter(layoutAllowed).map(k => `
           <a class="switcher-option" href="?layout=${k}" ${k === state.layout ? 'aria-current="true"' : ""}>
             <b>${k.toUpperCase()}</b> ${L[k].name}</a>`).join("")}
         <p class="switcher-note">${L[state.layout].note}</p>
@@ -203,9 +222,10 @@ window.Site = window.Site || {};
       h.$("#work").scrollIntoView({ block: "start" });
       return;
     }
-    // An archive entry (#archive-…): open it so its text is visible.
+    // #archive or an archive entry (#archive-…): unfold the list, then open the entry.
+    if (id === "archive" || id.startsWith("archive-")) h.$("#archive-fold").open = true;
     const target = document.getElementById(id);
-    if (target && target.tagName === "DETAILS") target.open = true;
+    if (target && target.tagName === "DETAILS") { target.open = true; target.scrollIntoView({ block: "start" }); }
 
     if (id === "work" && state.tag !== "all") { state.tag = "all"; render(); }
     Site.popup.close();
@@ -214,6 +234,11 @@ window.Site = window.Site || {};
   /* ----------------------------------------------------------- clicks */
 
   function setupClicks() {
+    // Menu link "Archive" unfolds the list (also when the address already ends in #archive).
+    document.addEventListener("click", ev => {
+      if (ev.target.closest('a[href="#archive"]')) h.$("#archive-fold").open = true;
+    });
+
     // Videos: replace the play button with the real player when clicked.
     document.addEventListener("click", ev => {
       const btn = ev.target.closest(".video[data-embed]");
@@ -260,13 +285,22 @@ window.Site = window.Site || {};
     document.addEventListener("keydown", ev => { if (ev.key === "Escape") setOpen(false); });
   }
 
-  /* Highlights the current section in the sidebar while scrolling. */
-  function setupNavHighlight() {
-    const links = [...document.querySelectorAll(".sidebar nav a")];
-    const observer = new IntersectionObserver(entries => entries.forEach(en => {
-      if (en.isIntersecting) links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id));
-    }), { rootMargin: "-40% 0px -55% 0px" });
-    links.forEach(a => { const s = document.querySelector(a.getAttribute("href")); if (s) observer.observe(s); });
+  /* Highlights the current section(s) in the menu while scrolling ("Work" + "Critical games").
+     Runs after every redraw, because the sections are redrawn too. */
+  let navObserver;
+  const inView = new Set();   // ids of the sections now in the middle of the screen
+  function watchSections() {
+    if (!navObserver) navObserver = new IntersectionObserver(entries => {
+      entries.forEach(en => en.isIntersecting ? inView.add(en.target.id) : inView.delete(en.target.id));
+      document.querySelectorAll(".sidebar nav a").forEach(a =>
+        a.classList.toggle("active", inView.has(a.getAttribute("href").slice(1))));
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    navObserver.disconnect();
+    inView.clear();
+    document.querySelectorAll(".sidebar nav a").forEach(a => {
+      const section = document.getElementById(a.getAttribute("href").slice(1));
+      if (section) navObserver.observe(section);
+    });
   }
 
   /* ----------------------------------------------------------- start */
@@ -282,12 +316,11 @@ window.Site = window.Site || {};
 
     let fromAddress = new URLSearchParams(location.search).get("layout");
     if (fromAddress === "g") fromAddress = "d";   // old links: the design layout was "g" until Nov 2026
-    if (fromAddress && Site.config.layouts[fromAddress]) state.layout = fromAddress;
+    if (fromAddress && Site.config.layouts[fromAddress] && layoutAllowed(fromAddress)) state.layout = fromAddress;
 
     render();
     Site.popup.setup();
     setupClicks();
-    setupNavHighlight();
     setupMenu();
     window.addEventListener("hashchange", route);
     route();

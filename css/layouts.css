@@ -75,7 +75,7 @@
 .practice-jump sup, .practice-head sup { font-size: 11px; color: var(--green); margin-left: 4px; }
 .practice {
   display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 28px;
-  padding: 44px 0; scroll-margin-top: 110px;
+  padding: 44px 0; scroll-margin-top: -28px;   /* menu jump: heading level with the name "Filip Hauer" */
 }
 .practice:first-of-type { margin-top: 22px; }
 /* Section title + description stay at the top of their section (they don't follow the scroll). */

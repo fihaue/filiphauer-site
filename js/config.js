@@ -14,6 +14,10 @@ Site.config = {
   // stay reachable with ?layout=x in the address (e.g. ?layout=d).
   defaultLayout: "f",
 
+  // Layouts visitors can open on the published site. The others (a, b, c, e) still
+  // open when you test index.html on your computer, e.g. index.html?layout=a
+  publicLayouts: ["f", "d", "p"],
+
   // Shows the layout switcher bar at the top of the page.
   // true while testing layouts; false = visitors don't see it.
   showLayoutSwitcher: false,
